@@ -6,6 +6,7 @@ def index(request):
     return render(request,'index.html')
 
 
+
 def list_products(request):
     page=1
     if request.GET:

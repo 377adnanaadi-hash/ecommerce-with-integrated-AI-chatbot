@@ -252,7 +252,19 @@ ul{
     margin-left: 20px;
     display: none;
 }
+.blank-layout-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
 
+.blank-layout-page .main-content {
+    flex: 1;
+}
+
+.blank-layout-page .footer {
+    margin-top: auto;
+}
 /* All Products */
 .row-2{
     justify-content: space-between;
