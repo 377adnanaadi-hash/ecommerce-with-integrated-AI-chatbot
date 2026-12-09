@@ -2,6 +2,7 @@ from django.shortcuts import render,redirect
 from .models import Order,OrderedItem
 from products.models import Product
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 
 # Create your views here.
 def cart(request):
@@ -73,9 +74,16 @@ def checkout(request):
             
                 print("ACTUAL ERROR:", e)
                 messages.error(request, str(e))
-    return render(request,'blank.html')
+    return render(request,'checkout.html')
 
 
+@login_required(login_url='account')
+def order(request):
+    user=request.user
+    customer=user.customer_profile
+    all_order=Order.objects.filter(owner=customer).exclude(order_status=Order.CART_STAGE)
+    context={'orders':all_order}
+    return render(request,'order.html',context)
 
 
 
