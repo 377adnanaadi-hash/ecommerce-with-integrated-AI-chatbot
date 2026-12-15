@@ -2,23 +2,44 @@ import { useState } from 'react'
 import './App.css'
 
 function App() {
-  const [message, setmessage] = useState("")
-  async function Handlesend(){
-    const response= await fetch(
+
+  const [message, setMessage] = useState("")
+  const [messages, setMessages] = useState([])
+
+  async function Handlesend() {
+
+    // Add user message
+    setMessages(function(preMessages) {
+      return [
+        ...preMessages,
+        { sender: "user", text: message }
+      ]
+    })
+
+    const response = await fetch(
       "http://127.0.0.1:8000/api/chat/",
       {
         method: "POST",
-        headers:{
-          "content-type": "application/json"
+        headers: {
+          "Content-Type": "application/json"
         },
-        body:JSON.stringify({
-          message:message
+        body: JSON.stringify({
+          message: message
         })
       }
-
     )
-    const data= await response.json()
-    console.log(data.reply)
+
+    const data = await response.json()
+
+    // Add Gemini reply
+    setMessages(function(preMessages) {
+      return [
+        ...preMessages,
+        { sender: "bot", text: data.reply }
+      ]
+    })
+
+    setMessage("")
   }
 
   return (
@@ -26,16 +47,24 @@ function App() {
       <h1>tiktik Chatbot</h1>
       <p>How can I help you today?</p>
 
+      <div>
+        {messages.map((msg, index) => (
+          <p key={index}>
+            <strong>{msg.sender}:</strong> {msg.text}
+          </p>
+        ))}
+      </div>
+
       <input
-        type='text'
-        placeholder='Ask Anything...'
+        type="text"
+        placeholder="Ask Anything..."
         value={message}
-        onChange={(event) => setmessage(event.target.value)}
+        onChange={(event) => setMessage(event.target.value)}
       />
 
-       <button onClick={Handlesend}>Send</button>
+      <button onClick={Handlesend}>Send</button>
     </div>
   )
 }
-    
+
 export default App
