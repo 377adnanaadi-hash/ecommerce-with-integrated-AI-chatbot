@@ -1,6 +1,7 @@
 from django.shortcuts import render
 from . models import Product
 from django.core.paginator import Paginator
+from django.http import JsonResponse
 
 def index(request):
     return render(request,'index.html')
@@ -24,3 +25,12 @@ def product_details(request,pk):
         'product':product    }
     return render(request,'product_details.html',context)
 
+def product_api(request):
+    products=Product.objects.filter(
+        delete_status=Product.LIVE).values(
+            'id',
+            'title',
+            'price',
+            'description'
+    )
+    return JsonResponse(list(products),safe=False)
